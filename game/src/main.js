@@ -28,13 +28,29 @@ const BACKDROPS = {
   lamp: () => lampRoomScene({ lit: state.flags.lampLit, oiled: state.flags.lampOiled }),
 };
 
+const LABELS = {
+  "fish-crate": "fish crate", gulliver: "Captain Gulliver", boat: "mail boat",
+  "cottage-door": "keeper's cottage", stove: "stove", "oil-can": "oil can",
+  cabinet: "cabinet", photo: "old photograph", stairs: "stairs up",
+  "dock-door": "back to the dock", lamp: "the great lamp", crank: "crank",
+  telescope: "telescope", hatch: "hatch down",
+};
+
 function hotspotMarkers(scene) {
-  return scene.hotspots.map((h) => `
+  return scene.hotspots.map((h) => {
+    const label = LABELS[h.id] || h.id;
+    return `
     <g class="hotspot" data-id="${h.id}">
       <ellipse class="glow" cx="${h.x + h.w / 2}" cy="${h.y + h.h / 2}"
                rx="${h.w / 2 + 14}" ry="${h.h / 2 + 12}"
                fill="rgba(246,193,119,0.16)" stroke="rgba(246,193,119,0.85)"
                stroke-width="2.5" stroke-dasharray="7 6"/>
+      <g class="name-tag" transform="translate(${h.x + h.w / 2},${h.y - 14})">
+        <rect x="${-label.length * 4.6 - 12}" y="-15" width="${label.length * 9.2 + 24}" height="26" rx="13"
+              fill="rgba(43,33,53,0.88)" stroke="rgba(246,193,119,0.7)" stroke-width="1.4"/>
+        <text text-anchor="middle" y="3.5" font-size="15" fill="#fdf6e9"
+              font-family="Georgia, serif" font-style="italic">${label}</text>
+      </g>
       <g class="marker" transform="translate(${h.x + h.w / 2},${h.y + 6})">
         <circle r="9" fill="rgba(43,33,53,0.72)" stroke="#f6c177" stroke-width="2"/>
         <circle cx="-3.4" cy="-2" r="1.9" fill="#f6c177"/><circle cx="0" cy="-4" r="1.9" fill="#f6c177"/>
@@ -42,7 +58,29 @@ function hotspotMarkers(scene) {
         <ellipse cx="0" cy="3" rx="3.6" ry="2.8" fill="#f6c177"/>
       </g>
       <rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" fill="transparent"/>
-    </g>`).join("");
+    </g>`;
+  }).join("");
+}
+
+// Ambient life: twinkling stars over the dock and lamp room, warm fireflies
+// in the cottage, golden sparkles once the lamp is turning.
+function ambientLayer() {
+  const stars = [[90, 70], [210, 130], [340, 60], [520, 96], [700, 54], [880, 110],
+    [1040, 66], [1180, 140], [150, 210], [960, 190], [620, 150], [430, 170]]
+    .map(([x, y], i) => `<circle class="twinkle" cx="${x}" cy="${y}" r="${i % 3 + 1.6}"
+      fill="#ffe9c4" style="animation-delay:${(i * 0.37).toFixed(2)}s"/>`).join("");
+  const flies = [[300, 430], [520, 500], [760, 420], [980, 510], [180, 540], [1120, 440]]
+    .map(([x, y], i) => `<g class="firefly" style="animation-delay:${(i * 0.9).toFixed(1)}s">
+      <circle cx="${x}" cy="${y}" r="7" fill="rgba(246,193,119,0.25)"/>
+      <circle cx="${x}" cy="${y}" r="2.6" fill="#ffd9a0"/></g>`).join("");
+  const sparkles = state.flags.endingSeen
+    ? [[420, 240], [640, 170], [860, 250], [540, 330], [760, 340], [300, 350], [980, 330]]
+      .map(([x, y], i) => `<path class="sparkle" style="animation-delay:${(i * 0.27).toFixed(2)}s"
+        transform="translate(${x},${y})" d="M0,-16 L3.5,-3.5 L16,0 L3.5,3.5 L0,16 L-3.5,3.5 L-16,0 L-3.5,-3.5 Z"
+        fill="#ffd9a0"/>`).join("")
+    : "";
+  if (state.scene === "cottage") return flies;
+  return stars + sparkles;
 }
 
 function renderScene() {
@@ -54,6 +92,7 @@ function renderScene() {
     <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img"
          aria-label="${scene.title}">
       ${BACKDROPS[state.scene]()}
+      ${ambientLayer()}
       ${gulliver}
       <g id="miso-layer" transform="translate(${miso.x},${scene.groundY}) scale(${miso.facing},1)">
         ${misoCat()}
@@ -65,6 +104,8 @@ function renderScene() {
 }
 
 function refreshChrome() {
+  document.getElementById("ending-card")
+    .classList.toggle("show", Boolean(state.flags.endingSeen));
   renderInventory(inventoryEl, state, (item) => {
     state.selected = item;
     refreshChrome();
