@@ -22,6 +22,20 @@ Click to walk, click a paw-marked hotspot to use it, click an item in Miso's
 satchel to carry it to a hotspot. Keyboard: arrow keys walk, Tab cycles hotspots,
 Enter uses, 1–4 select an item, Esc puts it away.
 
+## Highlights
+
+- Three hand-painted SVG scenes — the dock at dusk, the keeper's cottage, and
+  the lamp room — with a storybook vignette over every plate
+- Ambient life: twinkling stars, cottage fireflies, drifting waves, a breathing
+  lamp beam, and golden sparkles for the ending
+- A cat who walks to what you click, tail and scarf animated, with a paw cursor
+  that names every verb before you commit
+- Hover name tags on every hotspot, an objective line that always knows the
+  next step, and a satchel that remembers what you carry
+- Captain Gulliver, who remembers whether you have fed him
+- Synthesized WebAudio sound — steps, gull cries, the trade, the lamp catching
+- A proper ending card when the light is turning and the boat is home
+
 ## How it is built
 
 Plain HTML/CSS/JS, no libraries. The scenes and cast are hand-drawn layered SVG;
